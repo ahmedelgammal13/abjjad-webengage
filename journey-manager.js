@@ -183,6 +183,63 @@ class JourneyManager {
   }
 
   /**
+   * Define audio content consumption journey for new monthly subscribers
+   */
+  async createAudioConsumptionJourney(market = 'KSA') {
+    return this.createJourney(
+      `AudioConsumption-${market}-${Date.now()}`,
+      `New-Monthly-Subscribers-${market}`,
+      {
+        description: `Drive audio content & audiobook consumption for new monthly subscribers in ${market}`,
+        market,
+        channels: ['push', 'email'],
+        steps: [
+          {
+            step: 1,
+            name: 'Welcome-Audiobooks-Push',
+            type: 'push',
+            waitTime: '0h',
+            template: 'welcome-audiobooks-push',
+            triggerEvent: 'subscription-created',
+            content: 'Welcome to ABJJAD! Discover thousands of audiobooks. Start now →',
+          },
+          {
+            step: 2,
+            name: 'Curated-Selection-Email',
+            type: 'email',
+            waitTime: '6h',
+            template: 'curated-audiobooks-email',
+            content: 'Your personalized audiobook recommendations are ready',
+          },
+          {
+            step: 3,
+            name: 'Limited-Time-Audiobook-Offer-Push',
+            type: 'push',
+            waitTime: '24h',
+            template: 'audiobook-collection-discount-push',
+            content: '20% off audiobook collections - 24 hours only!',
+          },
+          {
+            step: 4,
+            name: 'Trending-Audio-Content-Email',
+            type: 'email',
+            waitTime: '36h',
+            template: 'trending-audio-content-email',
+            content: "What's trending now: Top audiobooks this week",
+          },
+          {
+            step: 5,
+            name: 'Journey-Complete',
+            type: 'noop',
+            waitTime: '48h',
+            condition: 'journey-end-48h',
+          },
+        ],
+      }
+    );
+  }
+
+  /**
    * List all available journey templates
    */
   listTemplates() {
@@ -198,6 +255,10 @@ class JourneyManager {
       'upgrade': {
         description: 'Convert monthly to annual subscriptions',
         method: 'createUpgradeJourney',
+      },
+      'audio-consumption': {
+        description: 'Drive audio content consumption for new monthly subscribers (48-hour onboarding)',
+        method: 'createAudioConsumptionJourney',
       },
     };
   }
